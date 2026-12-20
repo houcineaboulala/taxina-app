@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "ma.taxina.petitaxi",
+        "sha256_cert_fingerprints": ["BB:26:DE:6A:0A:6E:DA:21:E1:F2:EF:40:6D:78:C3:09:05:95:BA:40:1A:FE:E1:DC:47:E4:C5:83:74:A6:D3:9B"]
+      }
+    }]
