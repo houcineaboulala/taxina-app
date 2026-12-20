@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TAXINA - Petit Taxi</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#FFD400"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#eee;color:#111;overflow:hidden}
+#map{position:fixed;inset:0;z-index:1}.leaflet-control-attribution{font-size:9px}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px}
+.logo{background:#111;color:#FFD400;font-weight:900;letter-spacing:2px;padding:10px 16px;border-radius:999px;box-shadow:0 4px 18px #0003}
+.avatar{width:46px;height:46px;border-radius:50%;background:#fff;border:0;font-size:20px;box-shadow:0 4px 18px #0003;cursor:pointer}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 35px #0003;max-height:72vh;overflow:auto}
+.handle{width:46px;height:5px;background:#ddd;border-radius:99px;margin:2px auto 14px}
+h2{margin:4px 0 14px;font-size:23px}.muted{color:#777;font-size:14px}
+.route{background:#f4f4f4;border-radius:18px;padding:8px 14px}
+.line{display:flex;align-items:center;gap:12px;padding:10px 0}.line+.line{border-top:1px solid #e5e5e5}
+.dot{width:12px;height:12px;border-radius:50%;background:#111;flex:none}.sq{width:12px;height:12px;background:#FFD400;border:2px solid #111;flex:none}
+.line input{border:0;background:transparent;outline:0;font-size:17px;width:100%;padding:4px}
+.suggest{background:#fff;border:1px solid #eee;border-radius:14px;margin-top:8px;overflow:hidden}.suggest div{padding:13px 14px;border-top:1px solid #f0f0f0;cursor:pointer}.suggest div:first-child{border:0}
+.chips{display:flex;gap:8px;margin:14px 0}.chip{flex:1;padding:11px;border-radius:999px;border:1px solid #ddd;background:#fff;font-weight:700;cursor:pointer}.chip.on{background:#111;color:#FFD400;border-color:#111}
+.priceRow{display:flex;align-items:center;justify-content:space-between;background:#f4f4f4;border-radius:18px;padding:10px;margin:14px 0}
+.priceRow button{width:52px;height:52px;border-radius:50%;border:0;background:#fff;font-size:28px;cursor:pointer}
+.price{text-align:center}.price b{font-size:30px}.price span{display:block;color:#777;font-size:13px}
+.cta{width:100%;padding:17px;border:0;border-radius:16px;background:#FFD400;font-size:18px;font-weight:900;cursor:pointer}
+.dark{background:#111;color:#fff}.ghost{background:#f1f1f1}
+input.field,select.field{width:100%;padding:15px;margin:7px 0;border-radius:14px;border:1px solid #ddd;font-size:16px;background:#fff}
+.card{border:1px solid #eee;border-radius:18px;padding:15px;margin:12px 0;background:#fff;box-shadow:0 3px 14px #0001}
+.card .big{font-size:21px;font-weight:900}.row{display:flex;gap:8px}.row>*{flex:1}.row button{padding:13px;border:0;border-radius:13px;font-weight:800;cursor:pointer}
+.badge{display:inline-block;background:#FFF3B0;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.hidden{display:none!important}.pulse{width:74px;height:74px;border-radius:50%;background:#FFD400;margin:18px auto;display:grid;place-items:center;font-size:34px;animation:p 1.2s infinite}@keyframes p{50%{transform:scale(1.12)}}
+.menu{position:fixed;inset:0;z-index:9;background:#0008}.menuBox{background:#fff;height:100%;width:min(330px,86vw);padding:22px}.menuBox button{width:100%;padding:15px;margin:8px 0;border:0;border-radius:14px;background:#f4f4f4;text-align:left;font-size:16px;cursor:pointer}
+@media(min-width:700px){.sheet{left:50%;right:auto;transform:translateX(-50%);width:520px;border-radius:26px;bottom:18px}}
+</style></head><body>
+<div id="map"></div>
+<div class="top"><div class="logo">TAXINA</div><button class="avatar hidden" id="menuBtn">☰</button></div>
+
+<section class="sheet" id="authSheet"><div class="handle"></div><h2>Bienvenue sur TAXINA</h2><p class="muted">Petit taxi, prix que tu proposes, chauffeur qui accepte.</p>
+<input class="field" id="name" placeholder="Nom complet"><input class="field" id="phone" placeholder="Numéro de téléphone" inputmode="tel">
+<div class="chips"><button class="chip on" id="rolePassenger">Client</button><button class="chip" id="roleDriver">Chauffeur</button></div>
+<input class="field hidden" id="plate" placeholder="Matricule du taxi">
+<input class="field" id="email" type="email" placeholder="Email"><input class="field" id="pass" type="password" placeholder="Mot de passe">
+<button class="cta" id="register">Créer mon compte</button><button class="cta ghost" id="login" style="margin-top:9px">Se connecter</button>
+<p class="muted" id="msg"></p><p class="muted" style="text-align:center"><a href="privacy.html">Politique de confidentialité</a></p></section>
+
+<section class="sheet hidden" id="passengerSheet"><div class="handle"></div><h2>Où vas-tu ?</h2>
+<div class="chips" id="cityChips"></div>
+<div class="route"><div class="line"><span class="dot"></span><input id="from" placeholder="Départ" autocomplete="off"></div><div class="line"><span class="sq"></span><input id="to" placeholder="Destination" autocomplete="off"></div></div>
+<div class="suggest hidden" id="suggest"></div>
+<div class="priceRow"><button id="minus">−</button><div class="price"><b><span id="priceVal">10</span> DH</b><span>ton prix</span></div><button id="plus">+</button></div>
+<button class="cta" id="request">Trouver un taxi</button>
+<div id="myRides"></div></section>
+
+<section class="sheet hidden" id="driverSheet"><div class="handle"></div><h2>Demandes près de toi</h2><p class="muted">Choisis une course et propose ton prix.</p><div id="driverRides"></div></section>
+
+<div class="menu hidden" id="menu"><div class="menuBox"><h2 id="hello"></h2><p class="muted" id="helloSub"></p><button id="closeMenu">Fermer</button><button id="logout">Déconnexion</button></div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,setDoc,getDoc,collection,addDoc,onSnapshot,query,orderBy,updateDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAtDgp_cEhkTsJgh_vam4eiw0rzNuA7ZkY",authDomain:"taxina-app-92ced.firebaseapp.com",projectId:"taxina-app-92ced",storageBucket:"taxina-app-92ced.firebasestorage.app",messagingSenderId:"555074845493",appId:"1:555074845493:web:92f43a420a1235869c6a7c"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);let me=null,profile=null,role="passenger",city="Youssoufia",price=10,activeInput=null;
+const CITIES={"Youssoufia":[32.247,-8.529],"Safi":[32.299,-9.237],"Chemaia":[32.066,-8.617]};
+const PLACES={"Youssoufia":["Centre-ville","Hay Hassani","Hay Salam","Hay Anas","Hay Zellaqa","Hay Laayoune","Hay Mohammadi","Hay El Fath","Hay Riad","Hay Dakhla","Hay Smara","Hay Boujdour","Quartier Administratif","Gare ONCF Youssoufia","Hôpital Provincial","Marché Municipal","Souk","Stade Municipal","Lycée Kachkat","Lycée Ibn Sina","Collège Ibn Khaldoun","Mosquée Hassan II","Avenue Hassan II","Avenue Mohammed V","Route de Safi","Route de Marrakech","OCP Youssoufia","Zone Industrielle","Hay Jdid","Hay Qods","Hay Amal","Hay Nour","Hay Wifaq","Hay Moulay Rachid","Hay Oued Eddahab"],
+"Safi":["Centre-ville","Médina","Plateau","Sidi Bouzid","Hay Anas","Hay Salam","Hay Hassani","Hay Mohammadi","Hay El Fath","Hay Riad","Hay Dakhla","Hay Qods","Hay Amal","Hay Nour","Avenue Mohammed V","Avenue Hassan II","Port de Safi","Gare ONCF Safi","Hôpital Mohammed V","Marché Central","Corniche","Plage Safi","Ksar El Bahr","Colline des Potiers","Quartier des Potiers","Route de Marrakech","Route d'Essaouira","Zone Industrielle","OCP Safi","Université Cadi Ayyad Safi","Hay Jrifat","Hay Bouabid"],
+"Chemaia":["Centre-ville","Hay Hassani","Hay Salam","Hay Anas","Hay Mohammadi","Hay El Fath","Hay Riad","Hay Qods","Hay Amal","Hay Nour","Marché Municipal","Souk","Avenue Hassan II","Avenue Mohammed V","Route de Youssoufia","Route de Safi","Hôpital","Mosquée Centrale","Lycée Chemaia","Stade Municipal","Hay Jdid","Hay Dakhla","Hay Smara"]};
+const $=id=>document.getElementById(id);
+const map=L.map('map',{zoomControl:false}).setView(CITIES[city],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+let marker=L.marker(CITIES[city]).addTo(map);
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],15);marker.setLatLng([p.coords.latitude,p.coords.longitude])},()=>{});
+$("cityChips").innerHTML=Object.keys(CITIES).map(c=>`<button class="chip ${c===city?'on':''}" data-city="${c}">${c}</button>`).join("");
+document.querySelectorAll("[data-city]").forEach(b=>b.onclick=()=>{city=b.dataset.city;document.querySelectorAll("[data-city]").forEach(x=>x.classList.toggle("on",x===b));map.setView(CITIES[city],14);marker.setLatLng(CITIES[city])});
+function setRole(r){role=r;$("rolePassenger").classList.toggle("on",r==="passenger");$("roleDriver").classList.toggle("on",r==="driver");$("plate").classList.toggle("hidden",r!=="driver")}
+$("rolePassenger").onclick=()=>setRole("passenger");$("roleDriver").onclick=()=>setRole("driver");
+$("plus").onclick=()=>{price+=1;$("priceVal").textContent=price};$("minus").onclick=()=>{price=Math.max(5,price-1);$("priceVal").textContent=price};
+["from","to"].forEach(id=>{$(id).addEventListener("focus",()=>{activeInput=$(id);showSuggest("")});$(id).addEventListener("input",e=>showSuggest(e.target.value))});
+function showSuggest(q){let list=PLACES[city].filter(p=>p.toLowerCase().includes(q.toLowerCase())).slice(0,8);$("suggest").innerHTML=list.map(p=>`<div>${p}</div>`).join("");$("suggest").classList.toggle("hidden",!list.length);document.querySelectorAll("#suggest div").forEach(d=>d.onclick=()=>{activeInput.value=d.textContent;$("suggest").classList.add("hidden")})}
+$("register").onclick=async()=>{try{let c=await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);profile={name:$("name").value,phone:$("phone").value,role,plate:$("plate").value,email:$("email").value.trim()};await setDoc(doc(db,"users",c.user.uid),profile);if(role==="driver")await setDoc(doc(db,"drivers",c.user.uid),{...profile,available:true});}catch(e){$("msg").textContent=e.message}};
+$("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){$("msg").textContent="Compte ma kaynch wla mot de passe ghalat. Ila awal marra, dghat Créer mon compte."}};
+$("logout").onclick=()=>signOut(auth);$("menuBtn").onclick=()=>$("menu").classList.remove("hidden");$("closeMenu").onclick=()=>$("menu").classList.add("hidden");
+onAuthStateChanged(auth,async u=>{me=u;$("authSheet").classList.toggle("hidden",!!u);$("menuBtn").classList.toggle("hidden",!u);if(!u){$("passengerSheet").classList.add("hidden");$("driverSheet").classList.add("hidden");return}let s=await getDoc(doc(db,"users",u.uid));profile=s.exists()?s.data():{name:u.email,role:"passenger"};$("hello").textContent=profile.name||"";$("helloSub").textContent=(profile.role==="driver"?"Chauffeur petit taxi":"Client")+" • "+(profile.phone||"");$("passengerSheet").classList.toggle("hidden",profile.role==="driver");$("driverSheet").classList.toggle("hidden",profile.role!=="driver");listen()});
+$("request").onclick=async()=>{if(!$("from").value||!$("to").value)return alert("Khtar départ o destination");await addDoc(collection(db,"ride_requests"),{passengerId:me.uid,passengerName:profile.name,passengerPhone:profile.phone||"",city,from:$("from").value,to:$("to").value,price,status:"pending",driverId:"",createdAt:serverTimestamp()})};
+function listen(){onSnapshot(query(collection(db,"ride_requests"),orderBy("createdAt","desc")),snap=>{let mine="",drive="";snap.forEach(d=>{let r=d.data(),id=d.id;
+if(r.passengerId===me.uid&&r.status!=="rated"){mine+=`<div class="card">${r.status==="pending"?'<div class="pulse">🚕</div><p style="text-align:center"><b>On cherche un chauffeur…</b></p>':''}<span class="badge">${r.city} • ${r.status}</span><p><b>${r.from}</b> → <b>${r.to}</b></p><div class="big">${r.proposedPrice||r.price} DH</div>${r.driverName?`<p>🚕 ${r.driverName} ${r.plate?"• "+r.plate:""}<br>📞 ${r.driverPhone||""}</p>`:""}${r.status==="offered"?`<div class="row"><button class="cta" onclick="acceptRide('${id}')">Accepter</button><button class="ghost" onclick="rejectRide('${id}')">Refuser</button></div>`:""}${r.status==="finished"?`<div class="row">${[5,4,3,2,1].map(n=>`<button class="ghost" onclick="rateRide('${id}','${r.driverId}',${n})">${n}★</button>`).join("")}</div>`:""}</div>`}
+if(profile.role==="driver"&&(r.status==="pending"||r.driverId===me.uid)){drive+=`<div class="card"><span class="badge">${r.city}</span><p><b>${r.from}</b> → <b>${r.to}</b></p><div class="big">${r.price} DH</div><p class="muted">${r.passengerName} • ${r.passengerPhone||""}</p>${r.status==="pending"?`<div class="row"><input class="field" id="p-${id}" type="number" value="${r.price}"><button class="cta" onclick="offer('${id}')">Proposer</button></div>`:""}${r.driverId===me.uid&&r.status==="accepted"?`<button class="cta" onclick="finishRide('${id}')">Course terminée</button>`:""}${r.driverId===me.uid&&r.status==="offered"?`<p class="muted">Proposition envoyée: ${r.proposedPrice} DH, en attente du client…</p>`:""}</div>`}});
+$("myRides").innerHTML=mine;$("driverRides").innerHTML=drive||'<p class="muted">Aucune demande pour le moment.</p>'})}
+window.offer=async id=>{let p=Number(document.getElementById("p-"+id).value);if(!p)return;await updateDoc(doc(db,"ride_requests",id),{status:"offered",driverId:me.uid,driverName:profile.name,driverPhone:profile.phone||"",plate:profile.plate||"",proposedPrice:p})};
+window.acceptRide=id=>updateDoc(doc(db,"ride_requests",id),{status:"accepted"});
+window.rejectRide=id=>updateDoc(doc(db,"ride_requests",id),{status:"pending",driverId:"",driverName:"",driverPhone:"",proposedPrice:0});
+window.finishRide=id=>updateDoc(doc(db,"ride_requests",id),{status:"finished"});
+window.rateRide=async(id,driverId,n)=>{await addDoc(collection(db,"reviews"),{fromId:me.uid,driverId,rideId:id,rating:n,createdAt:serverTimestamp()});await updateDoc(doc(db,"ride_requests",id),{status:"rated"})};
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
